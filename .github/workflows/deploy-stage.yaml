@@ -1,0 +1,23 @@
+name: Deploy Stage
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: [stage]
+    steps:
+      - name: Set environment variables
+        run: >
+          for e in $(env | grep "ALABUGA__stage__");
+          do echo "${e#'ALABUGA__stage__'}" >> $GITHUB_ENV;
+          done
+      - name: Checkout
+        uses: actions/checkout@v4 
+      - name: Deploy
+        run: env=stage make start;
+      - name: Wait
+        run: sleep 120
+      - name: Clean
+        run: docker system prune --all --force
